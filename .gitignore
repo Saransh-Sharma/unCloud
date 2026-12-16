@@ -1,0 +1,29 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.env*
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Owner-specific publishing metadata and credentials
+.openai/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local data, generated projects and checkpoints
+*.uncloud.zip
+*.safetensors
+*.gguf
+*.ckpt
+*.onnx
+coverage/
+blob-report/
+media-source/ship.raw
+media-source/vessel.svg
+media-source/sea
+media-source/night.wav
+media-source/night.mp4
