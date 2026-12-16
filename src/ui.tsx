@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useReducedMotion } from 'motion/react'
 import {
   ArrowRight,
   AudioLines,
@@ -67,25 +66,37 @@ export function Orb({ size = 68, hero = false }: { size?: number; hero?: boolean
     playing = store((s) => s.playing),
     level = store((s) => s.audio),
     settle = store((s) => s.settle),
-    reduce = store((s) => s.prefs.reduce),
-    system = useReducedMotion()
-  const [hidden, hide] = useState(document.hidden)
+    reduce = store((s) => s.prefs.reduce)
+  const [suspended, suspend] = useState(() =>
+    document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
   useEffect(() => {
-    const h = () => hide(document.hidden)
-    document.addEventListener('visibilitychange', h)
-    return () => document.removeEventListener('visibilitychange', h)
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const sync = () => suspend(document.hidden || preference.matches)
+    sync()
+    document.addEventListener('visibilitychange', sync)
+    preference.addEventListener('change', sync)
+    return () => {
+      document.removeEventListener('visibilitychange', sync)
+      preference.removeEventListener('change', sync)
+    }
   }, [])
-  if (reduce || system || hidden || (active && hero))
-    return <div aria-hidden className="orbstatic" style={{ width: size, height: size }} />
+  const paused = reduce || suspended
+  // The reference animates its own listening envelope when level is omitted.
+  // Only music playback should receive the player's measured audio level.
+  if (hero) {
+    return <GlowOrb aria-hidden state="listening" size={size} paused={paused || !!active} />
+  }
   return (
     <GlowOrb
       aria-hidden
       size={size}
-      className={settle ? 'settling' : ''}
+      paused={paused}
+      className={settle && !paused ? 'engine-orb settling' : 'engine-orb'}
       state={
         active ? (active.action === 'create' ? 'thinking' : 'listening') : playing ? 'speaking' : 'idle'
       }
-      level={level}
+      level={playing ? level : undefined}
       colors={['#ff8d1a', '#ff4d01', '#ffb442', '#d43903', '#ff793d']}
       rim="#ffab47"
     />
@@ -134,8 +145,8 @@ function Dust() {
 export function Lockup({ about = false }: { about?: boolean }) {
   return (
     <div className={'lockup ' + (about ? 'about-lock' : '')}>
-      <div className="sun">
-        <Orb hero size={about ? 44 : 78} />
+      <div className="brand-orb">
+        <Orb hero size={about ? 44 : 100} />
       </div>
       <h1>
         <Wordmark />

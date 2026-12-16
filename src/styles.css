@@ -322,8 +322,8 @@ svg.lucide {
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 30% 53% at 50% 22%, #dc4a0336, transparent 97%),
-    radial-gradient(ellipse 68% 70% at 50% 14%, #77260324, transparent 95%);
+    radial-gradient(ellipse 30% 53% at 50% 22%, #d447021b, transparent 97%),
+    radial-gradient(ellipse 68% 70% at 50% 14%, #77260319, transparent 95%);
 }
 .dust {
   width: max(100%, 1100px);
@@ -336,32 +336,20 @@ svg.lucide {
 }
 .intro,
 .lockup,
-.sun {
+.brand-orb {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
 }
-.sun {
+.brand-orb {
   margin-bottom: clamp(23px, 3vh, 36px);
   position: relative;
   isolation: isolate;
 }
-.sun:before {
-  position: absolute;
-  content: '';
-  width: 365%;
-  height: 365%;
-  background: radial-gradient(closest-side, #ffa11973, #ff600322 51%, transparent);
-  z-index: -1;
-}
-.orbstatic {
-  border-radius: 50%;
-  background: radial-gradient(circle at 36% 24%, #fffbd6, #ffae49 35%, #fd4d0a 82%);
-  box-shadow:
-    0 0 42px #ff7026b3,
-    0 0 95px #ff520573;
+.engine-orb {
+  --orb-core: radial-gradient(circle at 40% 27%, #fffac7 1%, #ffe39d 15%, #ffa153 45%, #ff632c 68%, #fd370a 85%, #ab2408 100%);
 }
 .settling {
   animation: settling 0.75s ease-out;
@@ -563,8 +551,9 @@ svg.lucide {
     padding-top: 4.4vh;
     padding-bottom: 16px;
   }
-  .sun {
-    transform: scale(0.8);
+  .brand-orb {
+    transform: scale(0.82);
+    margin-top: -10px;
     margin-bottom: 13px;
   }
   .lockup h1 {
@@ -707,7 +696,7 @@ svg.lucide {
     padding-inline: 19px;
     min-height: 0;
   }
-  .sun {
+  .brand-orb {
     scale: 0.85;
     margin-bottom: 17px;
   }

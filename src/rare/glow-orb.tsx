@@ -15,6 +15,8 @@ export type GlowOrbState = "idle" | "listening" | "thinking" | "speaking";
 export type GlowOrbProps = ComponentProps<"div"> & {
   state?: GlowOrbState;
   level?: number;
+  /** Freeze a representative frame when the UI is hidden or motion is reduced. */
+  paused?: boolean;
   size?: number;
   colors?: string[];
   rim?: string;
@@ -216,6 +218,7 @@ function rimGradient(rim: string, colors: string[]) {
 export function GlowOrb({
   state = "idle",
   level,
+  paused = false,
   size = 200,
   colors = DEFAULT_COLORS,
   rim = DEFAULT_RIM,
@@ -270,7 +273,7 @@ export function GlowOrb({
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (reduce) {
+    if (paused || reduce) {
       redrawRef.current = () => {
         const current = stateRef.current;
         const v = levelRef.current;
@@ -325,12 +328,13 @@ export function GlowOrb({
 
     return () => cancelAnimationFrame(raf);
     // state stays out of the deps on purpose: the loop retargets, it never restarts
-  }, [size, palette.length]);
+  }, [size, palette.length, paused]);
 
   return (
     <div
       data-slot="glow-orb"
       data-state={state}
+      data-paused={paused || undefined}
       className={cn("relative isolate shrink-0", className)}
       style={{ width: size, height: size, ...style }}
       {...props}
@@ -389,7 +393,7 @@ export function GlowOrb({
           ...disc(size, 0),
           ...initial.orb,
           background:
-            "radial-gradient(circle at 40% 27%, #fffac7 1%, #ffe39d 15%, #ffa153 45%, #ff632c 68%, #fd370a 85%, #ab2408 100%)",
+            "var(--orb-core, radial-gradient(circle at 50% 32%, #ffffff 0%, #ffffff 58%, #f7f5f3 100%))",
           boxShadow: `inset 0 ${-size * 0.02}px ${size * 0.06}px color-mix(in oklab, ${rim} 10%, transparent)`,
         }}
         className="flex items-center justify-center text-neutral-900"
@@ -404,4 +408,3 @@ export function GlowOrb({
 }
 
 export default GlowOrb;
-
