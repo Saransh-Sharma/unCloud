@@ -30,6 +30,9 @@ test('Home animates the listening glow without requesting audio and respects mot
   await expect.poll(() => bloom(layer)).toBeLessThan(0.97)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(orb).toHaveAttribute('data-paused', 'true')
+  // React commits data-paused before the effect writes its static listening frame.
+  // Wait for that frame (0.82 + 0.3 × 0.5) before checking that it remains still.
+  await expect.poll(() => bloom(layer)).toBeCloseTo(0.97, 4)
   const frozen = await layer.evaluate((el) => getComputedStyle(el).transform)
   await page.evaluate(
     () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
